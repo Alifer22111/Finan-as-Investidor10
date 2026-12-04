@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finanças &amp; Investidor10 Tracker — Fortuna</title>
+    <meta
+      name="description"
+      content="Controle financeiro pessoal com categorias (Essenciais, Lazer, Investimentos), metas orçamentárias inteligentes, acompanhamento de ativos em tempo real (Investidor 10) e simuladores financeiros avançados."
+    />
+    <meta property="og:title" content="Finanças &amp; Investidor10 Tracker — Fortuna" />
+    <meta
+      property="og:description"
+      content="Controle financeiro pessoal com categorias, metas, cotações do Investidor 10 e simuladores financeiros."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar Contract: 3 zones in a single row -->
+      <header class="topbar" id="main-app-header">
+        <div class="topbar-inner">
+          <!-- Zone 1: Brand Wordmark -->
+          <a href="#dashboard" class="brand-wordmark" data-nav="dashboard">Fortuna</a>
+
+          <!-- Zone 2: Primary Navigation Links -->
+          <nav class="topbar-nav" aria-label="Navegação principal">
+            <button type="button" class="nav-link is-active" data-tab="dashboard">Painel Geral</button>
+            <button type="button" class="nav-link" data-tab="expenses">Despesas</button>
+            <button type="button" class="nav-link" data-tab="goals">Metas</button>
+            <button type="button" class="nav-link" data-tab="investments">Investidor 10</button>
+            <button type="button" class="nav-link" data-tab="calculators">Simuladores</button>
+          </nav>
+
+          <!-- Zone 3: Primary Account / Cloud Sync Action -->
+          <div class="topbar-actions" id="auth-controls">
+            <button type="button" class="btn-primary btn-sm" id="btn-google-login">
+              Salvar na Nuvem
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile Horizontal Navigation Fallback -->
+      <nav class="mobile-nav" aria-label="Navegação móvel">
+        <button type="button" class="nav-link is-active" data-tab="dashboard">Painel Geral</button>
+        <button type="button" class="nav-link" data-tab="expenses">Despesas</button>
+        <button type="button" class="nav-link" data-tab="goals">Metas</button>
+        <button type="button" class="nav-link" data-tab="investments">Investidor 10</button>
+        <button type="button" class="nav-link" data-tab="calculators">Simuladores</button>
+      </nav>
+
+      <!-- Main Content Container -->
+      <main class="main-container" id="application-body-view">
+        <!-- Global Alert Banner for Exceeded Budget -->
+        <div id="global-alert-banner" class="alert-banner alert-danger is-hidden" role="alert">
+          <div class="alert-banner-content">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <div>
+              <strong id="global-alert-title">Limites Orçamentários Ultrapassados</strong>
+              <p id="global-alert-message"></p>
+            </div>
+          </div>
+          <button type="button" class="btn-danger btn-sm" data-goto-tab="goals">Ajustar Metas</button>
+        </div>
+
+        <!-- =================================================================
+             TAB 1: PAINEL PRINCIPAL (GASTOS + INVESTIMENTOS NO MESMO LOCAL)
+             ================================================================= -->
+        <section id="view-dashboard" class="tab-view is-active">
+          <div class="section-intro">
+            <div>
+              <h1 class="page-title">Painel Financeiro Consolidado</h1>
+              <p class="page-subtitle">
+                Controle pessoal · Gastos, metas e projeções Investidor 10 em tempo real
+              </p>
+            </div>
+            <div class="meta-inline" id="sync-status-text">
+              <span id="sync-indicator-label">Armazenamento local ativo</span>
+              <span aria-hidden="true">·</span>
+              <a href="https://investidor10.com.br" target="_blank" rel="noopener noreferrer" class="text-link">
+                Portal Investidor 10
+              </a>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards Row -->
+          <div class="kpi-grid">
+            <!-- Receita Mensal -->
+            <article class="surface-card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Receita Mensal Líquida</span>
+              </div>
+              <div id="income-display-mode" class="kpi-value-row">
+                <span class="kpi-value tabular" id="kpi-income-value">R$ 0,00</span>
+                <button type="button" class="btn-ghost-link" id="btn-edit-income">Alterar</button>
+              </div>
+              <form id="income-edit-form" class="inline-edit-form is-hidden">
+                <input
+                  type="number"
+                  id="input-income-edit"
+                  class="input-field input-mono"
+                  min="0"
+                  step="any"
+                  required
+                  aria-label="Receita mensal"
+                />
+                <button type="submit" class="btn-primary btn-sm">Salvar</button>
+                <button type="button" class="btn-secondary btn-sm" id="btn-cancel-income">Cancelar</button>
+              </form>
+              <div class="kpi-footer">
+                <span>Base de orçamento</span>
+                <span class="text-positive">Receita ativa</span>
+              </div>
+            </article>
+
+            <!-- Total Despesas -->
+            <article class="surface-card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Despesas do Mês</span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value tabular" id="kpi-expenses-value">R$ 0,00</span>
+              </div>
+              <div class="kpi-footer">
+                <span id="kpi-expenses-breakdown">Essenciais + Lazer</span>
+                <span class="text-warning tabular" id="kpi-expenses-percent">0% da renda</span>
+              </div>
+            </article>
+
+            <!-- Saldo Livre -->
+            <article class="surface-card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Saldo Livre Disponível</span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value tabular" id="kpi-balance-value">R$ 0,00</span>
+              </div>
+              <div class="kpi-footer">
+                <span>Após despesas e aportes</span>
+                <span class="tabular" id="kpi-savings-rate">0% livre</span>
+              </div>
+            </article>
+
+            <!-- Patrimônio Investidor 10 -->
+            <article class="surface-card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Patrimônio Investidor 10</span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value tabular text-positive" id="kpi-portfolio-value">R$ 0,00</span>
+              </div>
+              <div class="kpi-footer">
+                <span>Rentabilidade acumulada</span>
+                <span class="tabular" id="kpi-portfolio-yield">+0,0%</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Central Unificada de Cálculos: Gastos e Investimentos Juntos -->
+          <section class="surface-card section-block" id="unified-calculations-hub">
+            <div class="block-header-row">
+              <div>
+                <h2 class="section-title">Cálculos de Gastos, Despesas e Investimentos</h2>
+                <p class="section-description">
+                  Diagnóstico mensal do seu consumo lado a lado com projeções de juros compostos, primeiro milhão e dividendos do Investidor 10.
+                </p>
+              </div>
+              <div class="segmented-control" role="tablist" aria-label="Filtro de cálculos na tela principal">
+                <button type="button" class="segmented-btn is-active" data-calc-filter="all">Visão Unificada</button>
+                <button type="button" class="segmented-btn" data-calc-filter="despesas">Gastos</button>
+                <button type="button" class="segmented-btn" data-calc-filter="investimentos">Investimentos</button>
+              </div>
+            </div>
+
+            <div class="unified-grid" id="unified-calc-grid">
+              <!-- Coluna Esquerda: Cálculos de Gastos e Despesas -->
+              <div class="calc-column" id="calc-col-expenses">
+                <div class="column-head">
+                  <div>
+                    <h3 class="column-title">Cálculos de Gastos e Despesas</h3>
+                    <span class="meta-text" id="burn-cycle-meta">Ciclo mensal em andamento</span>
+                  </div>
+                </div>
+
+                <!-- Burn Rate e Projeção -->
+                <div class="sub-panel">
+                  <div class="split-metrics">
+                    <div>
+                      <span class="metric-caption">Taxa de Queima Diária</span>
+                      <strong class="metric-figure tabular" id="calc-daily-burn">R$ 0,00 /dia</strong>
+                    </div>
+                    <div class="text-right">
+                      <span class="metric-caption">Projeção Fim do Mês</span>
+                      <strong class="metric-figure tabular" id="calc-month-projection">R$ 0,00</strong>
+                    </div>
+                  </div>
+                  <div class="progress-meta">
+                    <span id="calc-burn-pct-now">Comprometido: 0%</span>
+                    <span id="calc-burn-pct-proj">Projetado: 0% da renda</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="calc-burn-bar" style="width: 0%"></div>
+                  </div>
+                  <div class="progress-footer">
+                    <span id="calc-days-left">Restam 0 dias</span>
+                    <strong class="tabular" id="calc-projected-remaining">Previsão de sobra: R$ 0,00</strong>
+                  </div>
+                </div>
+
+                <!-- Regra 50 / 30 / 20 -->
+                <div class="sub-panel">
+                  <span class="metric-caption">Equilíbrio Orçamentário · Regra 50 / 30 / 20</span>
+                  <div class="rule-grid">
+                    <div class="rule-cell">
+                      <span class="rule-name">Essenciais (50%)</span>
+                      <strong class="rule-pct tabular" id="rule-pct-essenciais">0%</strong>
+                      <span class="rule-target tabular" id="rule-target-essenciais">Alvo: R$ 0</span>
+                    </div>
+                    <div class="rule-cell">
+                      <span class="rule-name">Lazer (30%)</span>
+                      <strong class="rule-pct tabular" id="rule-pct-lazer">0%</strong>
+                      <span class="rule-target tabular" id="rule-target-lazer">Alvo: R$ 0</span>
+                    </div>
+                    <div class="rule-cell">
+                      <span class="rule-name">Investir (20%)</span>
+                      <strong class="rule-pct tabular" id="rule-pct-investimentos">0%</strong>
+                      <span class="rule-target tabular" id="rule-target-investimentos">Alvo: R$ 0</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Simulador de Economia em Lazer -->
+                <div class="sub-panel">
+                  <div class="range-header">
+                    <label for="sim-cut-lazer" class="field-label">Simular Redução em Lazer</label>
+                    <span class="tabular text-positive font-strong" id="sim-cut-lazer-label">20% de corte</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="sim-cut-lazer"
+                    class="range-input"
+                    min="0"
+                    max="60"
+                    step="5"
+                    value="20"
+                  />
+                  <div class="sim-outcome">
+                    <div class="sim-row">
+                      <span>Economia mensal liberada</span>
+                      <strong class="tabular text-positive" id="sim-cut-monthly">+R$ 0,00/mês</strong>
+                    </div>
+                    <div class="sim-row text-muted">
+                      <span id="sim-cut-5y-label">Acumulado em 5 anos a 11,5% a.a.</span>
+                      <strong class="tabular" id="sim-cut-5y">R$ 0,00</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Coluna Direita: Cálculos de Investimentos (Investidor 10) -->
+              <div class="calc-column" id="calc-col-investments">
+                <div class="column-head">
+                  <div>
+                    <h3 class="column-title">Cálculos de Investimentos · Investidor 10</h3>
+                    <span class="meta-text">Primeiro milhão, juros compostos e renda passiva</span>
+                  </div>
+                  <a href="https://investidor10.com.br" target="_blank" rel="noopener noreferrer" class="text-link small">
+                    Abrir portal
+                  </a>
+                </div>
+
+                <!-- Projeção 1º Milhão -->
+                <div class="sub-panel">
+                  <div class="split-metrics">
+                    <div>
+                      <span class="metric-caption">Tempo até R$ 1.000.000</span>
+                      <strong class="metric-figure tabular text-positive" id="dash-million-years">0 anos</strong>
+                      <span class="meta-text tabular" id="dash-million-months">0 meses com aporte atual</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="metric-caption">Progresso Atual</span>
+                      <strong class="metric-figure tabular" id="dash-million-pct">0%</strong>
+                      <span class="meta-text tabular" id="dash-million-current">R$ 0 de R$ 1M</span>
+                    </div>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill is-emerald" id="dash-million-bar" style="width: 0%"></div>
+                  </div>
+                  <div class="split-metrics compact-top">
+                    <div>
+                      <span class="metric-caption">Aportado do Bolso</span>
+                      <strong class="tabular" id="dash-million-contributed">R$ 0,00</strong>
+                    </div>
+                    <div class="text-right">
+                      <span class="metric-caption">Juros Compostos</span>
+                      <strong class="tabular text-positive" id="dash-million-interest">+R$ 0,00</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Renda Passiva e Dividend Yield -->
+                <div class="sub-panel">
+                  <div class="split-metrics">
+                    <div>
+                      <span class="metric-caption">Renda Passiva Estimada</span>
+                      <strong class="metric-figure tabular" id="dash-passive-monthly">R$ 0,00 /mês</strong>
+                      <span class="meta-text tabular" id="dash-passive-annual">R$ 0,00 anuais previstos</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="metric-caption">Dividend Yield Médio</span>
+                      <strong class="metric-figure tabular text-sky" id="dash-avg-dy">0,0% a.a.</strong>
+                      <span class="meta-text tabular" id="dash-essenciais-coverage">0% dos essenciais</span>
+                    </div>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill is-sky" id="dash-coverage-bar" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <!-- Parâmetros Interativos de Simulação Rápida -->
+                <div class="sub-panel">
+                  <span class="metric-caption">Ajustar Parâmetros da Projeção</span>
+                  <div class="two-col-ranges">
+                    <div>
+                      <div class="range-header">
+                        <label for="dash-sim-aporte" class="field-label">Aporte Mensal</label>
+                        <span class="tabular font-strong" id="dash-sim-aporte-val">R$ 1.000,00</span>
+                      </div>
+                      <input
+                        type="range"
+                        id="dash-sim-aporte"
+                        class="range-input"
+                        min="200"
+                        max="10000"
+                        step="100"
+                        value="1000"
+                      />
+                    </div>
+                    <div>
+                      <div class="range-header">
+                        <label for="dash-sim-rate" class="field-label">Taxa Anual</label>
+                        <span class="tabular font-strong" id="dash-sim-rate-val">11,5% a.a.</span>
+                      </div>
+                      <input
+                        type="range"
+                        id="dash-sim-rate"
+                        class="range-input"
+                        min="6"
+                        max="20"
+                        step="0.5"
+                        value="11.5"
+                      />
+                    </div>
+                  </div>
+                  <div class="panel-action-foot">
+                    <span class="meta-text tabular" id="dash-sim-initial-label">Patrimônio inicial: R$ 0,00</span>
+                    <button type="button" class="btn-ghost-link" data-goto-tab="calculators">
+                      Abrir simuladores avançados
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Gráficos Automáticos Mensais (Chart.js) -->
+          <div class="charts-bento">
+            <article class="surface-card chart-card chart-card-narrow">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title">Distribuição do Mês</h2>
+                  <p class="section-description">Participação dos 3 pilares nas saídas registradas.</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap" id="doughnut-wrap">
+                <canvas id="chart-doughnut"></canvas>
+                <div id="doughnut-empty" class="empty-inline is-hidden">
+                  Adicione lançamentos para visualizar a composição gráfica.
+                </div>
+              </div>
+              <div class="legend-list">
+                <div class="legend-row">
+                  <span class="legend-label"><i class="swatch swatch-emerald"></i> Gastos Essenciais</span>
+                  <strong class="tabular" id="legend-essenciais">R$ 0,00</strong>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-label"><i class="swatch swatch-amber"></i> Lazer</span>
+                  <strong class="tabular" id="legend-lazer">R$ 0,00</strong>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-label"><i class="swatch swatch-sky"></i> Investimentos</span>
+                  <strong class="tabular" id="legend-investimentos">R$ 0,00</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="surface-card chart-card chart-card-wide">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title">Orçamento Planejado vs. Realizado</h2>
+                  <p class="section-description">Comparativo entre limites definidos e valores lançados.</p>
+                </div>
+                <button type="button" class="btn-secondary btn-sm" data-goto-tab="goals">Definir Metas</button>
+              </div>
+              <div class="chart-canvas-wrap chart-tall">
+                <canvas id="chart-budget-bars"></canvas>
+              </div>
+              <div class="panel-action-foot">
+                <span class="meta-text">Barras em vermelho indicam teto ultrapassado.</span>
+                <button type="button" class="btn-ghost-link" data-goto-tab="expenses">Ver lançamentos</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Resumos Rápidos Inferiores: Ativos Investidor 10 + Últimos Lançamentos -->
+          <div class="two-col-grid">
+            <article class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title">Ativos em Destaque · Investidor 10</h2>
+                  <p class="section-description">Cotações e Dividend Yield sincronizados da sua carteira.</p>
+                </div>
+                <button type="button" class="btn-ghost-link" data-goto-tab="investments">Gerenciar carteira</button>
+              </div>
+              <div id="dashboard-top-assets" class="compact-list"></div>
+            </article>
+
+            <article class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title">Últimos Lançamentos</h2>
+                  <p class="section-description">Movimentações recentes no fluxo financeiro mensal.</p>
+                </div>
+                <button type="button" class="btn-ghost-link" data-goto-tab="expenses">Ver extrato</button>
+              </div>
+              <div id="dashboard-recent-txs" class="compact-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 2: DESPESAS, CATEGORIAS E EXTRATO
+             ================================================================= -->
+        <section id="view-expenses" class="tab-view">
+          <div class="section-intro">
+            <div>
+              <h1 class="page-title">Lançamentos e Categorias de Gastos</h1>
+              <p class="page-subtitle">
+                Classifique despesas nos 3 pilares obrigatórios e crie categorias personalizadas
+              </p>
+            </div>
+            <button type="button" class="btn-secondary" id="btn-toggle-cat-manager">
+              Gerenciar Categorias
+            </button>
+          </div>
+
+          <!-- Gerenciador de Categorias Personalizadas (Expansível) -->
+          <section id="category-manager-panel" class="surface-card section-block is-hidden">
+            <div class="card-head">
+              <div>
+                <h2 class="section-title">Criar e Gerenciar Categorias de Gastos</h2>
+                <p class="section-description">Vincule categorias personalizadas aos 3 pilares com cor e teto mensal.</p>
+              </div>
+              <button type="button" class="btn-ghost-link" id="btn-close-cat-manager">Fechar</button>
+            </div>
+
+            <form id="form-new-category" class="category-form-grid">
+              <div class="field-group">
+                <label for="cat-name" class="field-label">Nome da Categoria</label>
+                <input
+                  type="text"
+                  id="cat-name"
+                  class="input-field"
+                  placeholder="Ex: Pet Shop, Farmácia, Combustível"
+                  required
+                />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Pilar Principal</label>
+                <div class="segmented-control full-width" id="cat-pillar-selector">
+                  <button type="button" class="segmented-btn is-active" data-cat-pillar="essenciais">Essenciais</button>
+                  <button type="button" class="segmented-btn" data-cat-pillar="lazer">Lazer</button>
+                  <button type="button" class="segmented-btn" data-cat-pillar="investimentos">Investimento</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="cat-limit" class="field-label">Limite Mensal (R$ opcional)</label>
+                <input
+                  type="number"
+                  id="cat-limit"
+                  class="input-field input-mono"
+                  min="0"
+                  step="any"
+                  placeholder="Ex: 400.00"
+                />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Cor de Identificação</label>
+                <div class="color-swatches" id="cat-color-swatches"></div>
+              </div>
+
+              <div class="field-group form-submit-align">
+                <button type="submit" class="btn-primary">Salvar Categoria</button>
+              </div>
+            </form>
+
+            <div id="cat-error-msg" class="inline-error is-hidden"></div>
+
+            <div class="category-list-header">
+              <strong class="field-label" id="cat-count-label">Categorias Existentes (0)</strong>
+              <div class="segmented-control" id="cat-list-filter">
+                <button type="button" class="segmented-btn is-active" data-cat-filter="todos">Todas</button>
+                <button type="button" class="segmented-btn" data-cat-filter="essenciais">Essenciais</button>
+                <button type="button" class="segmented-btn" data-cat-filter="lazer">Lazer</button>
+                <button type="button" class="segmented-btn" data-cat-filter="investimentos">Investimentos</button>
+              </div>
+            </div>
+
+            <div id="categories-grid" class="categories-grid"></div>
+          </section>
+
+          <div class="workspace-split">
+            <!-- Formulário de Lançamento -->
+            <article class="surface-card form-pane">
+              <h2 class="section-title">Registrar Lançamento</h2>
+              <p class="section-description">Escolha o pilar obrigatório e a categoria correspondente.</p>
+
+              <form id="form-new-transaction" class="stacked-form">
+                <div class="field-group">
+                  <label for="tx-description" class="field-label">Descrição do Lançamento</label>
+                  <input
+                    type="text"
+                    id="tx-description"
+                    class="input-field"
+                    placeholder="Ex: Supermercado, Aluguel, Aporte PETR4"
+                    required
+                  />
+                </div>
+
+                <div class="two-col-fields">
+                  <div class="field-group">
+                    <label for="tx-value" class="field-label">Valor (R$)</label>
+                    <input
+                      type="number"
+                      id="tx-value"
+                      class="input-field input-mono"
+                      min="0.01"
+                      step="any"
+                      placeholder="150.00"
+                      required
+                    />
+                  </div>
+                  <div class="field-group">
+                    <label for="tx-date" class="field-label">Data</label>
+                    <input type="date" id="tx-date" class="input-field input-mono" required />
+                  </div>
+                </div>
+
+                <!-- 3 Pilares Obrigatórios -->
+                <div class="field-group">
+                  <div class="range-header">
+                    <label class="field-label">Opção de Classificação (3 Pilares)</label>
+                  </div>
+                  <div class="segmented-control full-width" id="tx-pillar-selector">
+                    <button type="button" class="segmented-btn is-active" data-tx-pillar="essenciais">
+                      Essenciais
+                    </button>
+                    <button type="button" class="segmented-btn" data-tx-pillar="lazer">
+                      Lazer
+                    </button>
+                    <button type="button" class="segmented-btn" data-tx-pillar="investimentos">
+                      Investimentos
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <div class="range-header">
+                    <label for="tx-category-select" class="field-label">Categoria Específica</label>
+                    <button type="button" class="btn-ghost-link" id="btn-open-cat-from-form">+ Nova categoria</button>
+                  </div>
+                  <select id="tx-category-select" class="input-field"></select>
+                </div>
+
+                <div class="field-group">
+                  <label for="tx-custom-tag" class="field-label">Detalhe / Etiqueta Adicional (Opcional)</label>
+                  <input
+                    type="text"
+                    id="tx-custom-tag"
+                    class="input-field"
+                    placeholder="Ex: Pix, Cartão Nubank"
+                  />
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Confirmar Lançamento</button>
+              </form>
+            </article>
+
+            <!-- Extrato Consolidado -->
+            <article class="surface-card list-pane">
+              <div class="toolbar-row">
+                <div>
+                  <h2 class="section-title">Extrato Consolidado</h2>
+                  <p class="section-description">Filtre por busca, pilar, categoria ou valor.</p>
+                </div>
+                <div class="filters-bar">
+                  <input
+                    type="search"
+                    id="filter-search"
+                    class="input-field input-sm"
+                    placeholder="Pesquisar..."
+                    aria-label="Pesquisar lançamentos"
+                  />
+                  <select id="filter-pillar" class="input-field input-sm" aria-label="Filtrar por pilar">
+                    <option value="todos">Todos Pilares</option>
+                    <option value="essenciais">Essenciais</option>
+                    <option value="lazer">Lazer</option>
+                    <option value="investimentos">Investimentos</option>
+                  </select>
+                  <select id="filter-category" class="input-field input-sm" aria-label="Filtrar por categoria">
+                    <option value="todos">Todas Categorias</option>
+                  </select>
+                  <button type="button" class="btn-secondary btn-sm" id="btn-sort-key">Data</button>
+                  <button type="button" class="btn-secondary btn-sm input-mono" id="btn-sort-order">DESC</button>
+                </div>
+              </div>
+
+              <div id="transactions-list" class="transactions-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 3: METAS E ALERTAS DE ORÇAMENTO
+             ================================================================= -->
+        <section id="view-goals" class="tab-view">
+          <div class="section-intro">
+            <div>
+              <h1 class="page-title">Metas Orçamentárias e Alertas</h1>
+              <p class="page-subtitle">
+                Defina tetos de gastos por categoria e receba alertas ao atingir 80% ou ultrapassar o limite
+              </p>
+            </div>
+          </div>
+
+          <div id="goals-alert-center" class="surface-card section-block"></div>
+
+          <h2 class="section-title block-spacing">Metas dos 3 Pilares Principais</h2>
+          <div id="pillar-goals-grid" class="three-col-grid"></div>
+
+          <section class="surface-card section-block top-spacing">
+            <div class="card-head">
+              <div>
+                <h2 class="section-title">Metas por Categoria Específica</h2>
+                <p class="section-description">Acompanhe e ajuste os tetos definidos para cada subcategoria criada.</p>
+              </div>
+              <span class="meta-text tabular" id="subcat-goals-count">0 categorias</span>
+            </div>
+            <div id="subcat-goals-grid" class="three-col-grid"></div>
+          </section>
+        </section>
+
+        <!-- =================================================================
+             TAB 4: INVESTIDOR 10 (CARTEIRA E COTAÇÕES EM TEMPO REAL)
+             ================================================================= -->
+        <section id="view-investments" class="tab-view">
+          <div class="surface-card section-block">
+            <div class="block-header-row">
+              <div>
+                <h1 class="page-title">Carteira de Investimentos · Investidor 10</h1>
+                <p class="page-subtitle">
+                  Cotações ao vivo, rendimento percentual acumulado, Dividend Yield (DY) e múltiplos P/VP e P/L
+                </p>
+              </div>
+              <div class="action-cluster">
+                <a href="https://investidor10.com.br" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                  Abrir Investidor 10
+                </a>
+                <button type="button" class="btn-primary" id="btn-sync-quotes">
+                  Sincronizar Cotações
+                </button>
+              </div>
+            </div>
+
+            <div class="kpi-grid top-spacing">
+              <div class="sub-panel">
+                <span class="metric-caption">Custo de Aquisição</span>
+                <strong class="metric-figure tabular" id="inv-total-cost">R$ 0,00</strong>
+                <span class="meta-text">Preço médio ponderado</span>
+              </div>
+              <div class="sub-panel">
+                <span class="metric-caption">Patrimônio Atual</span>
+                <strong class="metric-figure tabular text-positive" id="inv-total-current">R$ 0,00</strong>
+                <span class="meta-text">Cotações de mercado</span>
+              </div>
+              <div class="sub-panel">
+                <span class="metric-caption">Rentabilidade Acumulada</span>
+                <strong class="metric-figure tabular" id="inv-total-profit">R$ 0,00</strong>
+                <span class="meta-text tabular" id="inv-total-yield-pct">0,00%</span>
+              </div>
+              <div class="sub-panel">
+                <span class="metric-caption">Dividendos Estimados (Ano)</span>
+                <strong class="metric-figure tabular text-sky" id="inv-total-dividends">R$ 0,00</strong>
+                <span class="meta-text tabular" id="inv-avg-dy">DY 0,0% · R$ 0,00/mês</span>
+              </div>
+            </div>
+
+            <div id="inv-sync-feedback" class="sync-feedback-row"></div>
+          </div>
+
+          <div class="workspace-split top-spacing">
+            <!-- Formulário Novo Ativo -->
+            <article class="surface-card form-pane">
+              <h2 class="section-title">Adicionar Ativo à Carteira</h2>
+              <p class="section-description">Atalhos de ativos populares no Investidor 10:</p>
+
+              <div class="ticker-shortcuts" id="popular-tickers-bar"></div>
+
+              <form id="form-new-asset" class="stacked-form top-spacing-sm">
+                <div class="field-group">
+                  <label for="asset-symbol" class="field-label">Código do Ativo / Ticker</label>
+                  <input
+                    type="text"
+                    id="asset-symbol"
+                    class="input-field input-uppercase"
+                    placeholder="Ex: PETR4, MXRF11, BTC"
+                    required
+                  />
+                </div>
+                <div class="field-group">
+                  <label for="asset-name" class="field-label">Nome da Empresa ou Fundo</label>
+                  <input
+                    type="text"
+                    id="asset-name"
+                    class="input-field"
+                    placeholder="Ex: Petrobras PN"
+                  />
+                </div>
+                <div class="field-group">
+                  <label for="asset-type" class="field-label">Classe do Ativo</label>
+                  <select id="asset-type" class="input-field">
+                    <option value="acao">Ações (B3)</option>
+                    <option value="fii">Fundos Imobiliários (FIIs)</option>
+                    <option value="crypto">Criptomoedas</option>
+                    <option value="outro">Renda Fixa / Outros</option>
+                  </select>
+                </div>
+                <div class="two-col-fields">
+                  <div class="field-group">
+                    <label for="asset-qty" class="field-label">Quantidade</label>
+                    <input
+                      type="number"
+                      id="asset-qty"
+                      class="input-field input-mono"
+                      min="0.00001"
+                      step="any"
+                      placeholder="100"
+                      required
+                    />
+                  </div>
+                  <div class="field-group">
+                    <label for="asset-buy-price" class="field-label">Preço Médio (R$)</label>
+                    <input
+                      type="number"
+                      id="asset-buy-price"
+                      class="input-field input-mono"
+                      min="0.01"
+                      step="any"
+                      placeholder="34.50"
+                      required
+                    />
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary full-width">Adicionar Ativo</button>
+              </form>
+            </article>
+
+            <!-- Tabela de Ativos -->
+            <article class="surface-card list-pane">
+              <div class="card-head">
+                <div>
+                  <h2 class="section-title">Ativos Cadastrados</h2>
+                  <p class="section-description">Indicadores atualizados via API integrada ao Investidor 10.</p>
+                </div>
+                <span class="meta-text tabular" id="assets-count-label">0 ativos</span>
+              </div>
+
+              <div class="table-wrap" id="assets-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Ativo</th>
+                      <th class="text-right">Qtd</th>
+                      <th class="text-right">P. Médio</th>
+                      <th class="text-right">Cotação Atual</th>
+                      <th class="text-right">DY 12M</th>
+                      <th class="text-right">Rentabilidade</th>
+                      <th class="text-center">Investidor 10</th>
+                      <th class="text-center">Remover</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assets-table-body"></tbody>
+                </table>
+              </div>
+              <div id="assets-empty-state" class="empty-state is-hidden">
+                <p>Nenhum ativo cadastrado na carteira.</p>
+                <span class="meta-text">Selecione um ticker popular ou preencha o formulário ao lado para acompanhar cotações em tempo real.</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 5: SIMULADORES FINANCEIROS AVANÇADOS
+             ================================================================= -->
+        <section id="view-calculators" class="tab-view">
+          <div class="section-intro">
+            <div>
+              <h1 class="page-title">Calculadoras e Simuladores Financeiros</h1>
+              <p class="page-subtitle">
+                Juros compostos, primeiro milhão, independência financeira, juros simples e antecipação de fluxo de caixa
+              </p>
+            </div>
+          </div>
+
+          <div class="segmented-control calc-tabs-bar" id="calc-mode-tabs">
+            <button type="button" class="segmented-btn is-active" data-calc-mode="compound">Juros Compostos</button>
+            <button type="button" class="segmented-btn" data-calc-mode="million">Primeiro Milhão</button>
+            <button type="button" class="segmented-btn" data-calc-mode="independence">Independência Financeira</button>
+            <button type="button" class="segmented-btn" data-calc-mode="simple">Juros Simples</button>
+            <button type="button" class="segmented-btn" data-calc-mode="anticipation">Antecipação de Fluxo</button>
+          </div>
+
+          <div class="workspace-split top-spacing">
+            <!-- Parâmetros de Entrada -->
+            <article class="surface-card form-pane">
+              <h2 class="section-title" id="calc-pane-title">Simulador de Juros Compostos</h2>
+              <p class="section-description" id="calc-pane-desc">Veja o poder do longo prazo com aportes mensais recorrentes.</p>
+
+              <!-- Modo 1: Juros Compostos -->
+              <div id="calc-inputs-compound" class="calc-inputs-panel stacked-form top-spacing-sm">
+                <div class="field-group">
+                  <div class="range-header">
+                    <label for="ci-initial" class="field-label">Capital Inicial (R$)</label>
+                    <span class="tabular text-positive font-strong" id="ci-initial-disp">R$ 10.000,00</span>
+                  </div>
+                  <input type="range" id="ci-initial-range" class="range-input" min="0" max="500000" step="1000" value="10000" />
+                  <input type="number" id="ci-initial" class="input-field input-mono" min="0" value="10000" />
+                </div>
+                <div class="field-group">
+                  <div class="range-header">
+                    <label for="ci-contrib" class="field-label">Aporte Mensal (R$)</label>
+                    <span class="tabular text-positive font-strong" id="ci-contrib-disp">R$ 500,00</span>
+                  </div>
+                  <input type="range" id="ci-contrib-range" class="range-input" min="0" max="15000" step="100" value="500" />
+                  <input type="number" id="ci-contrib" class="input-field input-mono" min="0" value="500" />
+                </div>
+                <div class="two-col-fields">
+                  <div class="field-group">
+                    <label for="ci-rate" class="field-label">Taxa Anual (% a.a.)</label>
+                    <input type="number" id="ci-rate" class="input-field input-mono" step="0.1" min="0" value="11.5" />
+                  </div>
+                  <div class="field-group">
+                    <label for="ci-years" class="field-label">Prazo (Anos)</label>
+                    <input type="number" id="ci-years" class="input-field input-mono" min="1" max="50" value="10" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modo 2: Primeiro Milhão -->
+              <div id="calc-inputs-million" class="calc-inputs-panel stacked-form top-spacing-sm is-hidden">
+                <div class="field-group">
+                  <div class="range-header">
+                    <label for="mil-initial" class="field-label">Capital Já Acumulado (R$)</label>
+                    <span class="tabular font-strong" id="mil-initial-disp">R$ 5.000,00</span>
+                  </div>
+                  <input type="range" id="mil-initial-range" class="range-input" min="0" max="500000" step="5000" value="5000" />
+                  <input type="number" id="mil-initial" class="input-field input-mono" min="0" value="5000" />
+                </div>
+                <div class="field-group">
+                  <div class="range-header">
+                    <label for="mil-contrib" class="field-label">Aporte Mensal (R$)</label>
+                    <span class="tabular font-strong" id="mil-contrib-disp">R$ 800,00</span>
+                  </div>
+                  <input type="range" id="mil-contrib-range" class="range-input" min="100" max="20000" step="100" value="800" />
+                  <input type="number" id="mil-contrib" class="input-field input-mono" min="0" value="800" />
+                </div>
+                <div class="two-col-fields">
+                  <div class="field-group">
+                    <label for="mil-rate" class="field-label">Taxa Anual (% a.a.)</label>
+                    <input type="number" id="mil-rate" class="input-field input-mono" step="0.25" min="1" value="12" />
+                  </div>
+                  <div class="field-group">
+                    <label for="mil-target-years" class="field-label">Prazo Alvo (Anos)</label>
+                    <input type="number" id="mil-target-years" class="input-field input-mono" min="1" max="50" value="15" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modo 3: Independência Financeira -->
+              <div id="calc-inputs-independence" class="calc-inputs-panel stacked-form top-spacing-sm is-hidden">
+                <div class="field-group">
+                  <div class="range-header">
+                    <label for="ind-expense" class="field-label">Custo de Vida Mensal Desejado (R$)</label>
+                    <span class="tabular font-strong" id="ind-expense-disp">R$ 5.000,00</span>
+                  </div>
+                  <input type="range" id="ind-expense" class="range-input" min="1000" max="50000" step="500" value="5000" />
+                </div>
+                <div class="two-col-fields">
+                  <div class="field-group">
+                    <label for="ind-withdrawal" class="field-label">Taxa de Retirada (% a.a.)</label>
+                    <input type="number" id="ind-withdrawal" class="input-field input-mono" step="0.1" min="1" max="10" value="4" />
+                  </div>
+                  <div class="field-group">
+                    <label for="ind-real-rate" class="field-label">Retorno Real (% a.a.)</label>
+                    <input type="number" id="ind-real-rate" class="input-field input-mono" step="0.1" min="0.5" value="6.5" />
+                  </div>
+                </div>
+                <div class="two-col-fields">
+                  <div class="field-group">
+                    <label for="ind-current" class="field-label">Capital Atual (R$)</label>
+                    <input type="number" id="ind-current" class="input-field input-mono" min="0" value="50000" />
+                  </div>
+                  <div class="field-group">
+                    <label for="ind-contrib" class="field-label">Aporte Mensal (R$)</label>
+                    <input type="number" id="ind-contrib" class="input-field input-mono" min="0" value="1000" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modo 4: Juros Simples -->
+              <div id="calc-inputs-simple" class="calc-inputs-panel stacked-form top-spacing-sm is-hidden">
+                <div class="field-group">
+                  <label for="si-initial" class="field-label">Capital Inicial (R$)</label>
+                  <input type="number" id="si-initial" class="input-field input-mono" min="0" value="5000" />
+                </div>
+                <div class="two-col-fields">
+                  <div class="field-group">
+                    <label for="si-rate" class="field-label">Taxa (% a.m.)</label>
+                    <input type="number" id="si-rate" class="input-field input-mono" step="0.1" min="0" value="1" />
+                  </div>
+                  <div class="field-group">
+                    <label for="si-months" class="field-label">Prazo (Meses)</label>
+                    <input type="number" id="si-months" class="input-field input-mono" min="1" max="360" value="24" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modo 5: Antecipação de Fluxo de Caixa -->
+              <div id="calc-inputs-anticipation" class="calc-inputs-panel stacked-form top-spacing-sm is-hidden">
+                <div class="field-group">
+                  <label for="ant-value" class="field-label">Valor Nominal Futuro (R$)</label>
+                  <input type="number" id="ant-value" class="input-field input-mono" min="1" value="10000" />
+                </div>
+                <div class="two-col-fields">
+                  <div class="field-group">
+                    <label for="ant-rate" class="field-label">Taxa de Desconto (% a.m.)</label>
+                    <input type="number" id="ant-rate" class="input-field input-mono" step="0.1" min="0" value="2.5" />
+                  </div>
+                  <div class="field-group">
+                    <label for="ant-months" class="field-label">Antecipação (Meses)</label>
+                    <input type="number" id="ant-months" class="input-field input-mono" min="1" max="120" value="3" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Método de Desconto</label>
+                  <div class="segmented-control full-width" id="ant-type-selector">
+                    <button type="button" class="segmented-btn is-active" data-ant-type="comercial">
+                      Comercial Simples
+                    </button>
+                    <button type="button" class="segmented-btn" data-ant-type="racional">
+                      Racional Composto
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Resultados e Gráfico Chart.js -->
+            <div class="list-pane calc-results-col">
+              <div class="two-col-grid">
+                <article class="surface-card">
+                  <span class="metric-caption" id="calc-res-1-label">Montante Total Acumulado</span>
+                  <strong class="kpi-value tabular" id="calc-res-1-val">R$ 0,00</strong>
+                  <span class="meta-text top-spacing-xs" id="calc-res-1-sub">Projeção estimada</span>
+                </article>
+                <article class="surface-card">
+                  <span class="metric-caption" id="calc-res-2-label">Total de Juros Ganhos</span>
+                  <strong class="kpi-value tabular text-positive" id="calc-res-2-val">R$ 0,00</strong>
+                  <span class="meta-text top-spacing-xs" id="calc-res-2-sub">Rendimento acumulado</span>
+                </article>
+              </div>
+
+              <article class="surface-card chart-card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="section-title" id="calc-chart-title">Evolução Patrimonial</h2>
+                    <p class="section-description" id="calc-chart-subtitle">Curva comparativa entre aportes e montante total.</p>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap chart-tall">
+                  <canvas id="chart-calculator"></canvas>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <div class="footer-inner">
+          <span>Fortuna · Controle Financeiro Pessoal, Investidor 10 e Banco de Dados Firestore</span>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

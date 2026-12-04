@@ -1,0 +1,6 @@
+{
+  "name": "Finanças & Investidor10 Tracker",
+  "description": "Controle financeiro pessoal com categorias (Essenciais, Lazer, Investimentos), metas orçamentárias inteligentes, acompanhamento de ativos em tempo real (Investidor 10) e simuladores financeiros avançados (juros simples/compostos, primeiro milhão, fluxo de caixa descontado e independência financeira).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

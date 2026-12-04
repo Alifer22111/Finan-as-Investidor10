@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with monthly income configuration",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The Firebase Auth user UID" },
+        "email": { "type": "string", "description": "User email address" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "income": { "type": "number", "description": "Monthly income in BRL" },
+        "updatedAt": { "type": "string", "description": "ISO timestamp of last update" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial income or expense transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Transaction identifier" },
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "description": { "type": "string", "description": "Transaction description" },
+        "value": { "type": "number", "description": "Monetary value in BRL" },
+        "date": { "type": "string", "description": "Date of transaction (YYYY-MM-DD)" },
+        "category": { "type": "string", "enum": ["essenciais", "lazer", "investimentos"], "description": "Primary pillar category" },
+        "categoryId": { "type": "string", "description": "Associated user subcategory ID" },
+        "tag": { "type": "string", "description": "Transaction tag label" },
+        "createdAt": { "type": "string", "description": "ISO timestamp of creation" }
+      },
+      "required": ["id", "userId", "description", "value", "date", "category"]
+    },
+    "ExpenseCategory": {
+      "title": "ExpenseCategory",
+      "description": "User custom category for expenses and investments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Category identifier" },
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "name": { "type": "string", "description": "Category name" },
+        "pillar": { "type": "string", "enum": ["essenciais", "lazer", "investimentos"], "description": "Primary pillar" },
+        "color": { "type": "string", "description": "Color hex code" },
+        "monthlyLimit": { "type": "number", "description": "Optional monthly budget limit" }
+      },
+      "required": ["id", "userId", "name", "pillar"]
+    },
+    "Asset": {
+      "title": "Asset",
+      "description": "Investidor 10 stock, FII or crypto asset",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Asset identifier" },
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "symbol": { "type": "string", "description": "Asset ticker (e.g. PETR4, MXRF11)" },
+        "name": { "type": "string", "description": "Asset company or fund name" },
+        "type": { "type": "string", "enum": ["acao", "fii", "crypto", "outro"], "description": "Asset class type" },
+        "quantity": { "type": "number", "description": "Quantity owned" },
+        "buyPrice": { "type": "number", "description": "Average purchase price in BRL" },
+        "currentPrice": { "type": "number", "description": "Live quote price" },
+        "changePercent": { "type": "number", "description": "Daily change percentage" },
+        "dividendYield": { "type": "number", "description": "12-month Dividend Yield percentage" },
+        "pvp": { "type": "number", "description": "Price over book value ratio" },
+        "pl": { "type": "number", "description": "Price over earnings ratio" },
+        "investidor10Url": { "type": "string", "description": "Direct URL on Investidor 10" },
+        "lastUpdated": { "type": "string", "description": "Timestamp of last sync" }
+      },
+      "required": ["id", "userId", "symbol", "name", "type", "quantity", "buyPrice"]
+    },
+    "BudgetLimit": {
+      "title": "BudgetLimit",
+      "description": "Monthly budget limit per primary pillar",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Limit identifier" },
+        "userId": { "type": "string", "description": "Owner user UID" },
+        "category": { "type": "string", "enum": ["essenciais", "lazer", "investimentos"], "description": "Pillar category" },
+        "limit": { "type": "number", "description": "Budget limit in BRL" }
+      },
+      "required": ["id", "userId", "category", "limit"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile with personal financial preferences"
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "User transactions for expenses and investments"
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": "ExpenseCategory",
+      "description": "User created expense categories"
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": "Asset",
+      "description": "User investment portfolio assets tracked via Investidor 10"
+    },
+    "/users/{userId}/budgetLimits/{limitId}": {
+      "schema": "BudgetLimit",
+      "description": "User budget limits per pillar"
+    }
+  }
+}
